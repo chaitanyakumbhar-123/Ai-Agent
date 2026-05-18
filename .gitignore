@@ -1,0 +1,7 @@
+.env
+venv/
+__pycache__/
+.qodo/
+test_m.py
+test_n.py
+calculate.py

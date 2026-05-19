@@ -5,14 +5,54 @@
   },
   {
     "role": "assistant",
-    "content": "What can I do for you today?"
+    "content": "It seems like you're just saying hello again. Would you like to ask me something or get help with something?"
   },
   {
     "role": "user",
-    "content": "how are you "
+    "content": "hi"
   },
   {
     "role": "assistant",
-    "content": "I'm functioning properly. What else would you like to know?"
+    "content": "It seems like you're saying hello again. Let's get started then. What would you like to do or ask?"
+  },
+  {
+    "role": "user",
+    "content": "what is weather in pune right now"
+  },
+  {
+    "role": "assistant",
+    "content": "The current weather in Pune is Partly Cloudy with a temperature of 34.1 degrees and humidity of 30%."
+  },
+  {
+    "role": "user",
+    "content": "what is 23 plus 45"
+  },
+  {
+    "role": "assistant",
+    "content": "The answer is 68."
+  },
+  {
+    "role": "user",
+    "content": "what is 2 times the previous result"
+  },
+  {
+    "role": "assistant",
+    "content": "The result of 2 times the previous result is 136."
+  },
+  {
+    "role": "user",
+    "content": "hi"
+  },
+  {
+    "role": "assistant",
+    "content": "Hi back. Is there anything else I can help you with?"
+  },
+  {
+    "role": "user",
+    "content": "what is weather in pune"
+  },
+  {
+    "role": "assistant",
+    "content": "The weather in Pune is Partly Cloudy with a temperature of 36 degrees Celsius and 29% humidity."
   }
 ]

@@ -1,7 +1,6 @@
-from langchain_groq import ChatGroq
 from langchain_google_genai import ChatGoogleGenerativeAI
 from dotenv import load_dotenv
-from langchain.tools import tool
+import sqlite3
 import os
 import json
 import tools as tool_functions
@@ -19,34 +18,69 @@ model_with_tools = client.bind_tools([
     tool_functions.get_weather
 ])
 
+# Created Database
 
-def load_history():
+conn = sqlite3.connect("memory.db")
 
-    if os.path.exists("chat_history.json"):
+cursor = conn.cursor()
 
-        try:
+#Creating Table
 
-            with open("chat_history.json", "r", encoding="utf-8") as file:
+cursor.execute("""
+CREATE TABLE IF NOT EXISTS chat_history (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    role TEXT NOT NULL,
+    content TEXT NOT NULL
+)
 
-                return json.load(file)
+""")
 
-        except json.JSONDecodeError:
+conn.commit()
 
-            return []
+def save_message(role,content):
 
-    return []
+    cursor.execute(
+        "INSERT INTO chat_history (role, content) VALUES (?, ?)",
+    (role,content)
+    )
 
+    conn.commit()
 
-def save_history(chat_history):
+def load_history(limit=6):
 
-    with open("chat_history.json", "w", encoding="utf-8") as file:
+    cursor.execute(
+        "SELECT role, content FROM chat_history ORDER BY ID DESC LIMIT ?",
+        (limit,)
+    )
+    rows = cursor.fetchall()
 
-        json.dump(chat_history, file, indent=2)
+    rows.reverse()
+    
+    return[
+        {
+            "role": row[0],
+            "content": row[1]
+        }
+        for row in rows
+    ]
+
+def extract_text(content):
+
+    if isinstance(content, list):
+
+        return content[0]["text"]
+
+    return str(content)
+# def save_history(chat_history):
+
+#     with open("chat_history.json", "w", encoding="utf-8") as file:
+
+#         json.dump(chat_history, file, indent=2) 
 
 
 while True:
 
-    chat_history = load_history()
+    # chat_history = load_history()  
 
     User = input("User: ")
 
@@ -68,11 +102,11 @@ while True:
                     - If the user asks math questions, use calculate tool.
                     - If operation is unclear, ask the user clearly.
                     - Give natural human responses.
-                    - Never output raw JSON or structured blocks to user."""
+                    - Never output raw JSON or structured blocks or list to user."""
     })
 
     # Previous memory
-    messages.extend(chat_history[-6:])
+    messages.extend(load_history(limit=6))
 
     # Current user message
     messages.append({
@@ -89,10 +123,7 @@ while True:
 
 
     # Save current user message to memory
-    chat_history.append({
-        "role": "user",
-        "content": User
-    })
+    save_message("user", User)
 
 
     # =========================
@@ -152,10 +183,7 @@ while True:
 
 
         # Save final assistant response ONLY
-        chat_history.append({
-            "role": "assistant",
-            "content": final_response.content
-        })
+        save_message("assistant", final_response.content)
 
 
     # =========================
@@ -164,17 +192,15 @@ while True:
 
     else:
 
-        print(f"Assistant: {response.content}")
+        assistant_text = extract_text(response.content)
 
-        chat_history.append({
-            "role": "assistant",
-            "content": response.content
-        })
+        print(f"Assistant: {assistant_text}")
 
+        save_message("assistant", assistant_text)
 
     # =========================
     # SAVE MEMORY
     # =========================
 
-    save_history(chat_history)
+    # save_history(chat_history)
 

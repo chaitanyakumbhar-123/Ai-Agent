@@ -2,7 +2,6 @@
 from dotenv import load_dotenv
 from langchain.tools import tool
 import os
-import json
 import requests
 
 load_dotenv()

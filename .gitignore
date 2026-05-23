@@ -5,3 +5,4 @@ __pycache__/
 test_m.py
 test_n.py
 calculate.py
+chat_history.json
